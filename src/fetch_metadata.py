@@ -11,6 +11,11 @@ OUTPUT_FILE = os.path.join(DATA_DIR, "metadata_set.json")
 # Endpoint público para Pokémon TCG API v2 (Base Set: base1)
 API_URL = "https://api.pokemontcg.io/v2/cards"
 
+# Repositorio oficial estático de datos
+GITHUB_RAW_URL = (
+    "https://raw.githubusercontent.com/PokemonTCG/pokemon-tcg-data/master/cards/en/me55.json"
+)
+
 
 
 def generate_fallback_metadata():
@@ -207,9 +212,46 @@ def fetch_set_metadata(limit=50):
         print("Generando archivo fallback local para continuar...")
         generate_fallback_metadata()
 
+def fetch_full_set_metadata(url=GITHUB_RAW_URL):
+    print("Descargando coleccion completa de 'me55' desde PokemonTCG/pokemon-tcg-data")
+
+    try:
+        response = requests.get(url, timeout=20)
+        response.raise_for_status()
+        data = response.json()
+
+        if not isinstance(data, list) or len(data) == 0:
+            raise ValueError("El JSON recibido esta vacio o no tiene el formato esperado")
+
+        normalized_cards = []
+        for card in data:
+            images = card.get("images") or {}
+            normalized_cards.append(
+                {
+                    "id": card.get("id"),
+                    "name": card.get("name"),
+                    "number": str(card.get("number", "")),
+                    "rarity": card.get("rarity", "Special"),
+                    "image_url": images.get("small") or images.get("large"),
+                }
+            )
+
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
+            json.dump(normalized_cards, f, ensure_ascii=False, indent=2)
+
+        print(f"Éxito: Se guardaron {len(normalized_cards)} cartas completas en '{OUTPUT_FILE}'.")
+
+    except (requests.RequestException, ValueError) as e:
+        print(f"Error al descargar metadata desde GitHub: {e}")
+        if os.path.exists(OUTPUT_FILE) and os.path.getsize(OUTPUT_FILE) > 0:
+            print(f"Se conserva intacto tu catálogo existente en '{OUTPUT_FILE}'.")
+        else:
+            print("No existe un catálogo previo en disco")
 
 
 if __name__ == "__main__":
-    fetch_set_metadata(limit=50)
+    #fetch_set_metadata(limit=50)
+    fetch_full_set_metadata()
 
 

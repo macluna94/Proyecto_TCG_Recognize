@@ -1,0 +1,363 @@
+{
+  "api_url": "http://127.0.0.1:8000/api/v1/scan",
+  "total_evaluated": 20,
+  "http_errors": 0,
+  "accuracy_pct": 60.0,
+  "correct": 12,
+  "false_positives": 5,
+  "false_positive_pct": 25.0,
+  "unidentified": 3,
+  "unidentified_pct": 15.0,
+  "by_method": {
+    "exact_number": 5,
+    "fuzzy_name": 12,
+    "none": 3
+  },
+  "by_condition": {
+    "estandar": {
+      "total": 13,
+      "correct": 8,
+      "accuracy_pct": 61.54
+    },
+    "rotada_90": {
+      "total": 4,
+      "correct": 2,
+      "accuracy_pct": 50.0
+    },
+    "sombra suave": {
+      "total": 3,
+      "correct": 2,
+      "accuracy_pct": 66.67
+    }
+  },
+  "latency_sec": {
+    "avg": 0.945,
+    "median": 0.703,
+    "min": 0.419,
+    "max": 2.028,
+    "p95": 2.028,
+    "total": 18.902
+  },
+  "details": [
+    {
+      "filename": "test1.jpg",
+      "condition": "estandar",
+      "expected_number": "84",
+      "expected_name": "Seismitoad",
+      "predicted_number": "84",
+      "predicted_name": "Seismitoad",
+      "match_type": "exact_number",
+      "score": 100.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.545,
+      "ocr_raw": {
+        "raw_name": "Cew~ \\ IOV OUU UU GW oT “re\nrex fo. 8% Noe er",
+        "raw_number": "0\n\n084/1280"
+      }
+    },
+    {
+      "filename": "test10.jpg",
+      "condition": "estandar",
+      "expected_number": "96",
+      "expected_name": "Zoroark",
+      "predicted_number": "4",
+      "predicted_name": "Illumise",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "FALSO_POSITIVO",
+      "latency_sec": 0.7901,
+      "ocr_raw": {
+        "raw_name": "I",
+        "raw_number": "0 095/128"
+      }
+    },
+    {
+      "filename": "test11.jpg",
+      "condition": "estandar",
+      "expected_number": "109",
+      "expected_name": "Salamence",
+      "predicted_number": "109",
+      "predicted_name": "Salamence ex",
+      "match_type": "fuzzy_name",
+      "score": 78.37,
+      "status": "ACIERTO",
+      "latency_sec": 0.5286,
+      "ocr_raw": {
+        "raw_name": "ya  Salamencery 7\neve Ives fom SIRIGER. . mae ; . 45,",
+        "raw_number": "50 7097128 8"
+      }
+    },
+    {
+      "filename": "test12.jpg",
+      "condition": "rotada_90",
+      "expected_number": "111",
+      "expected_name": "Hakamo-o",
+      "predicted_number": null,
+      "predicted_name": "No identificada",
+      "match_type": "none",
+      "score": 0.0,
+      "status": "NO_IDENTIFICADA",
+      "latency_sec": 2.028,
+      "ocr_raw": {
+        "raw_name": "| ‘AgD SINPG VSLIPOS SY EDIELD SPIO: Os\n| YMANSO;CDS SWEUININS AGEN yosesaer\n' :\nES —E——————\nSi Se apuTaszsa4",
+        "raw_number": "3"
+      }
+    },
+    {
+      "filename": "test13.jpg",
+      "condition": "sombra suave",
+      "expected_number": "107",
+      "expected_name": "Zamazenta",
+      "predicted_number": "107",
+      "predicted_name": "Zamazenta",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.53,
+      "ocr_raw": {
+        "raw_name": "oO TT ee ND a haat Rae es\n=—/ Zamazenta ©. A i",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test14.jpg",
+      "condition": "estandar",
+      "expected_number": "81",
+      "expected_name": "Gimmighoul",
+      "predicted_number": "81",
+      "predicted_name": "Gimmighoul",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.6166,
+      "ocr_raw": {
+        "raw_name": "a ee\n“|. _-e01‘sauius oeau sa uo ui02 103 aU IDVIAD\nBASIC, ° o\n\n== Gimmighoul uel",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test15.jpg",
+      "condition": "rotada_90",
+      "expected_number": "113",
+      "expected_name": "Meowth",
+      "predicted_number": "116",
+      "predicted_name": "Eevee",
+      "match_type": "fuzzy_name",
+      "score": 68.4,
+      "status": "FALSO_POSITIVO",
+      "latency_sec": 1.6302,
+      "ocr_raw": {
+        "raw_name": "‘ i\n; . . cee . 4 toes POT TR Re see we ee we a",
+        "raw_number": "300"
+      }
+    },
+    {
+      "filename": "test16.jpg",
+      "condition": "estandar",
+      "expected_number": "124",
+      "expected_name": "Minior",
+      "predicted_number": "124",
+      "predicted_name": "Minior",
+      "match_type": "exact_number",
+      "score": 100.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.5438,
+      "ocr_raw": {
+        "raw_name": "ab G9 OLDIE AEE ETI mmm\n———/ Minior KP",
+        "raw_number": "124/1280\n\n7026"
+      }
+    },
+    {
+      "filename": "test17.jpg",
+      "condition": "rotada_90",
+      "expected_number": "119",
+      "expected_name": "Snorlax",
+      "predicted_number": "119",
+      "predicted_name": "Snorlax",
+      "match_type": "exact_number",
+      "score": 100.0,
+      "status": "ACIERTO",
+      "latency_sec": 1.706,
+      "ocr_raw": {
+        "raw_name": "segs Tapaniehegs by sh 3 Cea AOI\nda 2 EE ATER i\ni LBaAsiG’om.. ~wlrw nate ot .",
+        "raw_number": "119/1280"
+      }
+    },
+    {
+      "filename": "test18.jpg",
+      "condition": "rotada_90",
+      "expected_number": "126",
+      "expected_name": "Poke Pad",
+      "predicted_number": "126",
+      "predicted_name": "Poké Pad",
+      "match_type": "exact_number",
+      "score": 100.0,
+      "status": "ACIERTO",
+      "latency_sec": 1.3983,
+      "ocr_raw": {
+        "raw_name": "gn nna ern LIES\nCc | mom fv (oY",
+        "raw_number": "4\n\n126/1280"
+      }
+    },
+    {
+      "filename": "test19.jpg",
+      "condition": "estandar",
+      "expected_number": "108",
+      "expected_name": "Gholdengo",
+      "predicted_number": "108",
+      "predicted_name": "Gholdengo",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.4518,
+      "ocr_raw": {
+        "raw_name": "S25 Gholdengo - Ae",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test2.jpg",
+      "condition": "estandar",
+      "expected_number": "77",
+      "expected_name": "Comfey",
+      "predicted_number": "58",
+      "predicted_name": "Toxel",
+      "match_type": "fuzzy_name",
+      "score": 72.0,
+      "status": "FALSO_POSITIVO",
+      "latency_sec": 0.8735,
+      "ocr_raw": {
+        "raw_name": "4 SOM y/ Toe.\nL pues\ncL. , we a ye",
+        "raw_number": "43\n\n30"
+      }
+    },
+    {
+      "filename": "test20.jpg",
+      "condition": "estandar",
+      "expected_number": "69",
+      "expected_name": "Espeon",
+      "predicted_number": null,
+      "predicted_name": "No identificada",
+      "match_type": "none",
+      "score": 0.0,
+      "status": "NO_IDENTIFICADA",
+      "latency_sec": 1.4063,
+      "ocr_raw": {
+        "raw_name": "/ Tp ee aed dete sb sie ban copuarun srowsyas 92020",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test21.jpg",
+      "condition": "estandar",
+      "expected_number": "127",
+      "expected_name": "Switch",
+      "predicted_number": "127",
+      "predicted_name": "Switch",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.5443,
+      "ocr_raw": {
+        "raw_name": "| (deen ng TR\n| | Switch\nooo eee",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test22.jpg",
+      "condition": "estandar",
+      "expected_number": "83",
+      "expected_name": "Lucario",
+      "predicted_number": "4",
+      "predicted_name": "Illumise",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "FALSO_POSITIVO",
+      "latency_sec": 1.4792,
+      "ocr_raw": {
+        "raw_name": "\\ i\n| :\n| '",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test23.jpg",
+      "condition": "estandar",
+      "expected_number": "56",
+      "expected_name": "Zekrom",
+      "predicted_number": null,
+      "predicted_name": "No identificada",
+      "match_type": "none",
+      "score": 0.0,
+      "status": "NO_IDENTIFICADA",
+      "latency_sec": 1.4967,
+      "ocr_raw": {
+        "raw_name": "lot - + * ~ st tee . ‘ . net\n. : . .\nea ae _\n—— —a— cape A ne eT",
+        "raw_number": ""
+      }
+    },
+    {
+      "filename": "test3.jpg",
+      "condition": "estandar",
+      "expected_number": "77",
+      "expected_name": "Comfey",
+      "predicted_number": "77",
+      "predicted_name": "Comfey",
+      "match_type": "fuzzy_name",
+      "score": 75.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.4304,
+      "ocr_raw": {
+        "raw_name": "=\" Comiey va",
+        "raw_number": "4"
+      }
+    },
+    {
+      "filename": "test6.jpg",
+      "condition": "sombra suave",
+      "expected_number": "99",
+      "expected_name": "Hydreigon",
+      "predicted_number": "98",
+      "predicted_name": "Zweilous",
+      "match_type": "fuzzy_name",
+      "score": 90.0,
+      "status": "FALSO_POSITIVO",
+      "latency_sec": 0.5122,
+      "ocr_raw": {
+        "raw_name": ". -\n-\\ UTS AGL RS bee “7\n505 Evolves fromZweilous eae y . G",
+        "raw_number": "3 30\n\n2"
+      }
+    },
+    {
+      "filename": "test7.jpg",
+      "condition": "sombra suave",
+      "expected_number": "98",
+      "expected_name": "Zweilous",
+      "predicted_number": "98",
+      "predicted_name": "Zweilous",
+      "match_type": "exact_number",
+      "score": 100.0,
+      "status": "ACIERTO",
+      "latency_sec": 0.9715,
+      "ocr_raw": {
+        "raw_name": "2 \\ EVICHOUS ee fk\n2 \\ ENVICHOUS oo fk\n8 fF EE re Be ee es",
+        "raw_number": "098/1280"
+      }
+    },
+    {
+      "filename": "test8.jpg",
+      "condition": "estandar",
+      "expected_number": "61",
+      "expected_name": "Morpeko",
+      "predicted_number": "61",
+      "predicted_name": "Morpeko",
+      "match_type": "fuzzy_name",
+      "score": 85.71,
+      "status": "ACIERTO",
+      "latency_sec": 0.4191,
+      "ocr_raw": {
+        "raw_name": "——\" MOrDeKO",
+        "raw_number": "0591/1280"
+      }
+    }
+  ]
+}

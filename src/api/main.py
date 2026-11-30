@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+import cv2
 
 # Importes de base de datos
 from src.database.connection import engine, Base, get_db
@@ -90,13 +91,41 @@ async def scan_card(file: UploadFile = File(...), db: Session = Depends(get_db))
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
+    # try:
+    #     warped_path, _ = detect_and_warp_card(file_path, output_dir=UPLOAD_DIR)
+    #     ocr_results = extract_card_text(warped_path)
+    #     match_result = match_card(ocr_results["raw_name"], ocr_results["raw_number"], METADATA_DB)
+    # except Exception as e:
+    #     raise HTTPException(status_code=500, detail=f"Fallo crítico en el motor de visión: {str(e)}")
+
     try:
-        warped_path, _ = detect_and_warp_card(file_path, output_dir=UPLOAD_DIR)
-        ocr_results = extract_card_text(warped_path)
-        match_result = match_card(ocr_results["raw_name"], ocr_results["raw_number"], METADATA_DB)
+        warped_path, warped_img = detect_and_warp_card(file_path, output_dir=UPLOAD_DIR)
+
+        # Intentos en cascada: (imagen, invert)
+        attempts = [
+            (warped_img, False),                                  # 1. Normal (0°)
+            (warped_img, True),                                   # 2. Invertido (0°, cartas oscuras/sombra)
+            (cv2.rotate(warped_img, cv2.ROTATE_180), False),      # 3. Rotado 180° (rescata rotada_90)
+            (cv2.rotate(warped_img, cv2.ROTATE_180), True),       # 4. Rotado 180° + invertido
+        ]
+
+        ocr_results = {"raw_name": "", "raw_number": ""}
+        match_result = {"match_type": "none", "score": 0.0, "card": None}
+
+        for img_try, inv in attempts:
+            ocr_try = extract_card_text(img_try, invert=inv)
+            match_try = match_card(ocr_try["raw_name"], ocr_try["raw_number"], METADATA_DB)
+            if match_try["match_type"] != "none":
+                ocr_results = ocr_try
+                match_result = match_try
+                break
+            if not ocr_results["raw_name"] and ocr_try["raw_name"]:
+                ocr_results = ocr_try
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Fallo crítico en el motor de visión: {str(e)}")
-
+    
+    
+    
     card_info = match_result.get("card")
 
     new_scan = ScanHistory(

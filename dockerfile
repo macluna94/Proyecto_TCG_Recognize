@@ -29,4 +29,7 @@ RUN mkdir -p /app/data/uploads
 EXPOSE 8000
 
 # Comando para arrancar el servidor de producción con Uvicorn
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    # LOCAL
+#CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    # ONLINE
+CMD ["sh", "-c", "uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

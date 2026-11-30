@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+notebooks/
+data/raw_samples/
+data/test_dataset/
+data/uploads/*
+data/tcg_recognize.db
