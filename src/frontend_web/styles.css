@@ -41,3 +41,14 @@ body {
   background: #D1D5DB;
   border-radius: 9999px;
 }
+/* Guía de encuadre 5:7 en cámara */
+.camera-guide-mask {
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72);
+}
+
+.camera-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #38BDF8;
+}

@@ -9,8 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-  <link rel="stylesheet" href="styles.css" />
-  <script src="app.js" defer></script>
+  <!--<link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>-->
+
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script src="app.js?v=3" defer></script>
+
 </head>
 <body class="bg-[#F9FAFB] font-sans text-gray-900 antialiased selection:bg-red-100 selection:text-red-700">
 
@@ -153,10 +157,17 @@
               <span class="material-symbols-outlined text-[20px]">upload_file</span>
               <span>Elegir archivo</span>
             </button>
-            <button onclick="document.getElementById('camera-input').click()" class="sm:hidden flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 font-semibold text-sm transition-colors">
+            <!--
+              <button onclick="document.getElementById('camera-input').click()" class="sm:hidden flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 font-semibold text-sm transition-colors">
+                <span class="material-symbols-outlined text-[20px]">photo_camera</span>
+                <span>Tomar foto</span>
+              </button>
+              -->
+            <button onclick="openCameraModal()" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 font-semibold text-sm transition-colors">
               <span class="material-symbols-outlined text-[20px]">photo_camera</span>
-              <span>Tomar foto</span>
+              <span>Cámara guía</span>
             </button>
+
             <button id="btn-scan" onclick="runScan()" disabled class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#F05D5E] text-white font-semibold text-sm shadow-sm hover:brightness-105 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition-all">
               <span class="material-symbols-outlined text-[20px]">document_scanner</span>
               <span>Escanear Carta</span>
@@ -267,6 +278,29 @@
             <div>
               <div class="font-mono text-[10px] text-gray-500 uppercase font-semibold">Únicas</div>
               <div id="album-unique-count" class="font-mono text-base font-bold text-[#0284C7]">0 / 0</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-4 bg-gray-50 border border-gray-200 px-4 py-2 rounded-xl">
+              <div class="text-right">
+                <div class="font-mono text-[10px] text-gray-500 uppercase font-semibold">Físicas</div>
+                <div id="album-physical-count" class="font-mono text-base font-bold text-gray-900">0</div>
+              </div>
+              <div class="h-7 w-px bg-gray-200"></div>
+              <div>
+                <div class="font-mono text-[10px] text-gray-500 uppercase font-semibold">Únicas</div>
+                <div id="album-unique-count" class="font-mono text-base font-bold text-[#0284C7]">0 / 0</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="exportCollection('csv')" title="Exportar colección en CSV" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#065F46] border border-emerald-200 font-mono text-xs font-bold transition-colors">
+                <span class="material-symbols-outlined text-[16px]">download</span>
+                <span>CSV</span>
+              </button>
+              <button onclick="exportCollection('json')" title="Exportar colección en JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0369A1] border border-sky-200 font-mono text-xs font-bold transition-colors">
+                <span class="material-symbols-outlined text-[16px]">data_object</span>
+                <span>JSON</span>
+              </button>
             </div>
           </div>
         </div>
@@ -409,6 +443,7 @@
           <button onclick="setHistoryFilter('all', this)" class="hist-filter-btn px-3 py-1.5 rounded-full bg-[#EF4444] text-white font-mono text-xs font-bold">Todos</button>
           <button onclick="setHistoryFilter('exact_number', this)" class="hist-filter-btn px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 font-mono text-xs font-semibold">exact_number</button>
           <button onclick="setHistoryFilter('fuzzy_name', this)" class="hist-filter-btn px-3 py-1.5 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 font-mono text-xs font-semibold">fuzzy_name</button>
+          <button onclick="setHistoryFilter('manual', this)" class="hist-filter-btn px-3 py-1.5 rounded-full bg-purple-50 text-purple-700 hover:bg-purple-100 font-mono text-xs font-semibold">manual</button>
           <button onclick="setHistoryFilter('none', this)" class="hist-filter-btn px-3 py-1.5 rounded-full bg-red-50 text-red-700 hover:bg-red-100 font-mono text-xs font-semibold">Fallidos</button>
         </div>
       </div>
@@ -487,6 +522,123 @@
         Cerrar
       </button>
     </div>
+  </div>
+
+  <!-- ==================== MODAL DE CÁMARA CON GUÍA 5:7 ==================== -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col justify-between overflow-hidden select-none">
+    <!-- Video en vivo -->
+    <video id="camera-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover"></video>
+
+    <!-- Cabecera superior -->
+    <div class="relative z-20 flex items-center justify-between px-4 pt-safe py-3 bg-gradient-to-b from-slate-950/85 to-transparent text-white">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
+        <div class="flex flex-col">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-sky-300 font-bold">Pastel Kanto • Visor 5:7</span>
+          <span class="text-sm font-bold leading-tight">Encuadra la carta dentro del marco</span>
+        </div>
+      </div>
+      <button onclick="closeCameraModal()" aria-label="Cerrar cámara" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md flex items-center justify-center text-white transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <!-- Overlay central con marco 5:7 -->
+    <div class="relative z-10 flex-1 flex items-center justify-center p-6 pointer-events-none">
+      <div id="camera-guide-frame" class="camera-guide-mask relative w-full max-w-[300px] aspect-[5/7] rounded-2xl border-2 border-white/40">
+        <!-- Esquinas estilo Pokédex -->
+        <span class="camera-corner top-0 left-0 border-t-4 border-l-4 rounded-tl-xl"></span>
+        <span class="camera-corner top-0 right-0 border-t-4 border-r-4 rounded-tr-xl"></span>
+        <span class="camera-corner bottom-0 left-0 border-b-4 border-l-4 rounded-bl-xl"></span>
+        <span class="camera-corner bottom-0 right-0 border-b-4 border-r-4 rounded-br-xl"></span>
+
+        <!-- Guía ROI Nombre (arriba) -->
+        <div class="absolute top-[3%] left-[6%] right-[6%] h-[11%] border border-dashed border-sky-300/70 rounded-md flex items-center justify-center bg-sky-400/10">
+          <span class="font-mono text-[9px] uppercase tracking-wider text-sky-200 font-bold">Zona Nombre</span>
+        </div>
+
+        <!-- Guía ROI Número (abajo izquierda) -->
+        <div class="absolute bottom-[3%] left-[5%] w-[38%] h-[8%] border border-dashed border-amber-300/70 rounded-md flex items-center justify-center bg-amber-400/10">
+          <span class="font-mono text-[9px] uppercase tracking-wider text-amber-200 font-bold">Número #</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles inferiores -->
+    <div class="relative z-20 pb-safe px-6 py-5 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-transparent flex items-center justify-between gap-4">
+      <button onclick="useNativeCameraFallback()" title="Usar cámara nativa" class="flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors min-w-[64px]">
+        <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">photo_library</span>
+        </div>
+        <span class="font-mono text-[10px]">Nativa</span>
+      </button>
+
+      <button id="btn-capture-photo" onclick="captureFromCamera()" aria-label="Capturar carta" class="w-16 h-16 rounded-full bg-white p-1 shadow-[0_0_20px_rgba(239,68,68,0.5)] active:scale-95 transition-transform">
+        <div class="w-full h-full rounded-full bg-gradient-to-br from-[#EF4444] to-[#F05D5E] border-2 border-white flex items-center justify-center text-white">
+          <span class="material-symbols-outlined text-[28px]">photo_camera</span>
+        </div>
+      </button>
+
+      <button onclick="switchCameraFacing()" title="Cambiar cámara" class="flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors min-w-[64px]">
+        <div class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">flip_camera_ios</span>
+        </div>
+        <span class="font-mono text-[10px]">Voltear</span>
+      </button>
+    </div>
+
+    <canvas id="camera-canvas" class="hidden"></canvas>
+  </div>
+  <!-- ==================== MODAL DE EDICIÓN MANUAL ==================== -->
+  <div id="edit-scan-modal" onclick="if(event.target===this) closeEditModal()" class="hidden fixed inset-0 z-50 bg-gray-900/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <form onsubmit="saveHistoryEdit(event)" class="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border border-gray-200 space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="font-mono text-[11px] text-[#0284C7] font-bold uppercase">Corrección de Inventario</span>
+          <h3 id="edit-modal-title" class="text-lg font-bold text-gray-900 mt-0.5">Editar Escaneo</h3>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <input type="hidden" id="edit-scan-id" />
+
+      <div class="w-full h-44 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center overflow-hidden p-2">
+        <img id="edit-modal-img" alt="Foto escaneada" class="max-h-full max-w-full object-contain rounded-lg" />
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="edit-card-select" class="block font-mono text-[11px] font-bold uppercase text-gray-500 mb-1">Carta oficial (Set me55)</label>
+          <select id="edit-card-select" required class="w-full rounded-xl bg-[#F9FAFB] border border-gray-200 text-sm text-gray-900 focus:border-[#38BDF8] focus:bg-white"></select>
+        </div>
+
+        <div>
+          <label for="edit-condition-select" class="block font-mono text-[11px] font-bold uppercase text-gray-500 mb-1">Estado físico</label>
+          <select id="edit-condition-select" class="w-full rounded-xl bg-[#F9FAFB] border border-gray-200 text-sm text-gray-900 focus:border-[#38BDF8] focus:bg-white">
+            <option value="Near Mint">Near Mint</option>
+            <option value="Lightly Played">Lightly Played</option>
+            <option value="Played">Played</option>
+            <option value="Damaged">Damaged</option>
+          </select>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+          <input id="edit-holo-check" type="checkbox" class="rounded text-[#EF4444] focus:ring-[#EF4444]" />
+          <span class="text-sm font-semibold text-amber-900">Acabado Holográfico / Reverse Holo</span>
+        </label>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeEditModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition-colors">
+          Cancelar
+        </button>
+        <button id="btn-save-edit" type="submit" class="flex-1 py-2.5 rounded-xl bg-[#EF4444] hover:bg-[#DC2626] text-white font-semibold text-sm transition-colors">
+          Guardar cambios
+        </button>
+      </div>
+    </form>
   </div>
 
 </body>

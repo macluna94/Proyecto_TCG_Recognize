@@ -6,6 +6,7 @@ let albumData = [];
 let albumFilter = "all";
 let historyData = [];
 let historyFilter = "all";
+let catalogData = [];
 
 const VIEW_TITLES = {
   escaner: "Escáner",
@@ -319,6 +320,8 @@ function methodBadge(method) {
     return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D1FAE5] text-[#065F46] font-mono text-[11px] font-bold">exact_number</span>`;
   if (method === "fuzzy_name")
     return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E0F2FE] text-[#0369A1] font-mono text-[11px] font-bold">fuzzy_name</span>`;
+  if (method === "manual")
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 font-mono text-[11px] font-bold">manual</span>`;
   return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#991B1B] font-mono text-[11px] font-bold">none</span>`;
 }
 
@@ -349,8 +352,11 @@ function renderHistory() {
               ${item.image_url ? `<img src="${item.image_url}" class="w-full h-full object-cover" />` : `<span class="material-symbols-outlined text-gray-400 text-[18px]">broken_image</span>`}
             </div>
             <div>
-              <div class="font-semibold text-gray-900">${item.card_name}</div>
-              <div class="text-xs text-gray-500">${item.rarity}</div>
+              <div class="font-semibold text-gray-900 flex items-center gap-1.5">
+                <span>${item.card_name}</span>
+                ${item.is_holo ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-mono text-[10px] font-bold">★ HOLO</span>` : ""}
+              </div>
+              <div class="text-xs text-gray-500">${item.rarity} • <span class="font-mono text-[11px]">${item.condition || "Near Mint"}</span></div>
             </div>
           </div>
         </td>
@@ -359,9 +365,17 @@ function renderHistory() {
         <td class="py-3 px-4 font-mono text-xs font-bold text-gray-800">${item.match_score}%</td>
         <td class="py-3 px-4">${methodBadge(item.match_type)}</td>
         <td class="py-3 px-4 text-right">
-          <button onclick='openHistoryModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-sky-100 text-gray-600 hover:text-[#0284C7] inline-flex items-center justify-center transition-colors">
-            <span class="material-symbols-outlined text-[18px]">visibility</span>
-          </button>
+          <div class="inline-flex items-center gap-1.5">
+            <button onclick="openHistoryModalById(${item.id})" title="Ver detalle" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-sky-100 text-gray-600 hover:text-[#0284C7] inline-flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+            <button onclick="openEditModal(${item.id})" title="Corregir / Editar" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-amber-100 text-gray-600 hover:text-amber-700 inline-flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[18px]">edit</span>
+            </button>
+            <button onclick="deleteHistoryItem(${item.id})" title="Eliminar escaneo" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-red-100 text-gray-600 hover:text-[#EF4444] inline-flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
         </td>
       </tr>`
     )
@@ -379,13 +393,22 @@ function renderHistory() {
             <span class="font-mono text-xs font-bold text-[#0284C7]">#${item.card_number}</span>
             <span class="font-mono text-[10px] text-gray-400">${item.scanned_at}</span>
           </div>
-          <div class="font-bold text-sm text-gray-900 truncate">${item.card_name}</div>
+          <div class="font-bold text-sm text-gray-900 truncate flex items-center gap-1.5">
+            <span class="truncate">${item.card_name}</span>
+            ${item.is_holo ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-mono text-[9px] font-bold shrink-0">★ HOLO</span>` : ""}
+          </div>
+          <div class="font-mono text-[10px] text-gray-500 mt-0.5">${item.condition || "Near Mint"}</div>
           <div class="flex items-center justify-between mt-1.5">
             ${methodBadge(item.match_type)}
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-xs font-bold text-gray-700">${item.match_score}%</span>
-              <button onclick='openHistoryModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
+            <div class="flex items-center gap-1.5">
+              <button onclick="openHistoryModalById(${item.id})" class="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
                 <span class="material-symbols-outlined text-[16px]">visibility</span>
+              </button>
+              <button onclick="openEditModal(${item.id})" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]">edit</span>
+              </button>
+              <button onclick="deleteHistoryItem(${item.id})" class="w-7 h-7 rounded-lg bg-red-50 text-[#EF4444] flex items-center justify-center">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
               </button>
             </div>
           </div>
@@ -395,19 +418,23 @@ function renderHistory() {
     .join("");
 }
 
-// ---------- Modales ----------
 function openCardModal(card) {
   document.getElementById("modal-sub").textContent = `Carta #${card.number} • ${card.rarity}`;
   document.getElementById("modal-title").textContent = card.name;
   document.getElementById("modal-img").src = card.image_url || "";
+  const condText = card.conditions && card.conditions.length ? [...new Set(card.conditions)].join(", ") : "Near Mint";
   document.getElementById("modal-meta").innerHTML = `
     <div class="flex justify-between"><span>ID Set:</span><strong>${card.id}</strong></div>
     <div class="flex justify-between"><span>Copias en colección:</span><strong>x${card.count}</strong></div>
+    <div class="flex justify-between"><span>Copias Holográficas:</span><strong>${card.holo_count || 0}</strong></div>
+    <div class="flex justify-between"><span>Estados registrados:</span><strong>${condText}</strong></div>
   `;
   document.getElementById("detail-modal").classList.remove("hidden");
 }
 
-function openHistoryModal(item) {
+function openHistoryModalById(scanId) {
+  const item = historyData.find((h) => h.id === scanId);
+  if (!item) return;
   document.getElementById("modal-sub").textContent = `Escaneo #${item.id} • ${item.scanned_at}`;
   document.getElementById("modal-title").textContent = item.card_name;
   document.getElementById("modal-img").src = item.uploaded_image ? `${API_BASE}${item.uploaded_image}` : item.image_url || "";
@@ -415,9 +442,14 @@ function openHistoryModal(item) {
     <div class="flex justify-between"><span>Número:</span><strong>#${item.card_number}</strong></div>
     <div class="flex justify-between"><span>Método:</span><strong>${item.match_type}</strong></div>
     <div class="flex justify-between"><span>Precisión:</span><strong>${item.match_score}%</strong></div>
+    <div class="flex justify-between"><span>Estado físico:</span><strong>${item.condition || "Near Mint"}</strong></div>
+    <div class="flex justify-between"><span>Holográfica:</span><strong>${item.is_holo ? "Sí (★ Holo)" : "No"}</strong></div>
   `;
   document.getElementById("detail-modal").classList.remove("hidden");
 }
+
+
+
 
 function closeModal() {
   document.getElementById("detail-modal").classList.add("hidden");
@@ -428,6 +460,203 @@ function refreshAllData() {
   loadStats();
   loadHistory();
 }
+
+// ---------- Cámara con Guía de Encuadre 5:7 ----------
+let cameraStream = null;
+let cameraFacingMode = "environment";
+
+async function openCameraModal() {
+  // Si el navegador no soporta getUserMedia (ej. HTTP en IP local), usar cámara nativa
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    cameraInput.click();
+    return;
+  }
+
+  const modal = document.getElementById("camera-modal");
+  modal.classList.remove("hidden");
+  await startCameraStream();
+}
+
+async function startCameraStream() {
+  stopCameraStream();
+  const video = document.getElementById("camera-video");
+
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: cameraFacingMode },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+      },
+      audio: false,
+    });
+    video.srcObject = cameraStream;
+    await video.play();
+  } catch (err) {
+    console.warn("No se pudo iniciar getUserMedia, usando cámara nativa:", err);
+    closeCameraModal();
+    cameraInput.click();
+  }
+}
+
+function stopCameraStream() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach((track) => track.stop());
+    cameraStream = null;
+  }
+}
+
+function closeCameraModal() {
+  stopCameraStream();
+  document.getElementById("camera-modal").classList.add("hidden");
+}
+
+async function switchCameraFacing() {
+  cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+  await startCameraStream();
+}
+
+function useNativeCameraFallback() {
+  closeCameraModal();
+  cameraInput.click();
+}
+
+function captureFromCamera() {
+  const video = document.getElementById("camera-video");
+  const guide = document.getElementById("camera-guide-frame");
+  const canvas = document.getElementById("camera-canvas");
+
+  if (!video.videoWidth || !video.videoHeight) return;
+
+  const videoRect = video.getBoundingClientRect();
+  const guideRect = guide.getBoundingClientRect();
+
+  // Escala real considerando object-fit: cover
+  const scale = Math.max(videoRect.width / video.videoWidth, videoRect.height / video.videoHeight);
+  const renderedWidth = video.videoWidth * scale;
+  const renderedHeight = video.videoHeight * scale;
+  const offsetX = (renderedWidth - videoRect.width) / 2;
+  const offsetY = (renderedHeight - videoRect.height) / 2;
+
+  // Coordenadas del marco 5:7 en píxeles reales del video
+  let sx = (guideRect.left - videoRect.left + offsetX) / scale;
+  let sy = (guideRect.top - videoRect.top + offsetY) / scale;
+  let sw = guideRect.width / scale;
+  let sh = guideRect.height / scale;
+
+  // Margen de seguridad (+4%) para que OpenCV detecte limpiamente los bordes de la carta
+  const padX = sw * 0.04;
+  const padY = sh * 0.04;
+  sx = Math.max(0, sx - padX);
+  sy = Math.max(0, sy - padY);
+  sw = Math.min(video.videoWidth - sx, sw + padX * 2);
+  sh = Math.min(video.videoHeight - sy, sh + padY * 2);
+
+  canvas.width = Math.round(sw);
+  canvas.height = Math.round(sh);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+  canvas.toBlob(
+    (blob) => {
+      if (!blob) return;
+      const file = new File([blob], `capture_${Date.now()}.jpg`, { type: "image/jpeg" });
+      closeCameraModal();
+      handleFileSelect(file);
+    },
+    "image/jpeg",
+    0.92
+  );
+}
+// ---------- Gestión de Inventario (Editar, Eliminar, Exportar) ----------
+async function loadCatalog() {
+  if (catalogData.length) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/catalog`);
+    const data = await res.json();
+    catalogData = data.cards || [];
+  } catch (err) {
+    console.error("Error cargando catálogo:", err);
+  }
+}
+
+async function openEditModal(scanId) {
+  const item = historyData.find((h) => h.id === scanId);
+  if (!item) return;
+
+  await loadCatalog();
+  const select = document.getElementById("edit-card-select");
+  select.innerHTML = catalogData
+    .map((c) => `<option value="${c.number}">#${c.number} — ${c.name} (${c.rarity})</option>`)
+    .join("");
+
+  document.getElementById("edit-scan-id").value = item.id;
+  document.getElementById("edit-modal-title").textContent = `Editar Escaneo #${item.id}`;
+  document.getElementById("edit-modal-img").src = item.uploaded_image ? `${API_BASE}${item.uploaded_image}` : item.image_url || "";
+
+  if (item.card_number && item.card_number !== "--") {
+    select.value = item.card_number;
+  }
+  document.getElementById("edit-condition-select").value = item.condition || "Near Mint";
+  document.getElementById("edit-holo-check").checked = Boolean(item.is_holo);
+
+  document.getElementById("edit-scan-modal").classList.remove("hidden");
+}
+
+function closeEditModal() {
+  document.getElementById("edit-scan-modal").classList.add("hidden");
+}
+
+async function saveHistoryEdit(event) {
+  event.preventDefault();
+  const scanId = document.getElementById("edit-scan-id").value;
+  const payload = {
+    card_number: document.getElementById("edit-card-select").value,
+    condition: document.getElementById("edit-condition-select").value,
+    is_holo: document.getElementById("edit-holo-check").checked,
+  };
+
+  const btn = document.getElementById("btn-save-edit");
+  btn.disabled = true;
+  btn.textContent = "Guardando...";
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/history/${scanId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    closeEditModal();
+    refreshAllData();
+  } catch (err) {
+    alert("No se pudieron guardar los cambios.");
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Guardar cambios";
+  }
+}
+
+async function deleteHistoryItem(scanId) {
+  const item = historyData.find((h) => h.id === scanId);
+  const label = item ? `${item.card_name} (#${item.card_number})` : `#${scanId}`;
+  if (!confirm(`¿Eliminar el escaneo de ${label}?\nEsta acción borrará también la imagen guardada.`)) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/history/${scanId}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    refreshAllData();
+  } catch (err) {
+    alert("Error al eliminar el registro.");
+    console.error(err);
+  }
+}
+
+function exportCollection(format) {
+  window.location.href = `${API_BASE}/api/v1/export?format=${format}`;
+}
+
 
 // Inicialización
 switchView("escaner");
